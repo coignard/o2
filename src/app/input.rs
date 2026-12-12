@@ -19,10 +19,10 @@ use crate::app::clipboard;
 use crate::app::commander::{preview_command, run_command};
 use crate::app::editor::EditorState;
 use crate::app::types::{InputMode, PopupType, PromptPurpose};
-use chrono::{DateTime, Datelike, Local, TimeZone, Timelike};
 use crossterm::event::{
     KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
+use jiff::ZonedDateTime;
 use ratatui::layout::Rect;
 
 const MENU_EMPTY_ROWS: [usize; 5] = [4, 8, 10, 12, 16];
@@ -53,11 +53,11 @@ fn main_menu_down(mut sel: usize) -> usize {
     sel
 }
 
-pub fn datetime_to_arvelie_neralie<T: TimeZone>(datetime: &DateTime<T>) -> String {
+pub fn datetime_to_arvelie_neralie(datetime: &ZonedDateTime) -> String {
     let year = datetime.year();
     let y_str = format!("{:02}", year.rem_euclid(100));
 
-    let doty = datetime.ordinal() - 1;
+    let doty = datetime.day_of_year() - 1;
 
     let m = if doty == 364 || doty == 365 {
         '+'
@@ -67,8 +67,10 @@ pub fn datetime_to_arvelie_neralie<T: TimeZone>(datetime: &DateTime<T>) -> Strin
 
     let d = if doty == 365 { 2 } else { (doty % 14) + 1 };
 
-    let ms_since_midnight = (datetime.num_seconds_from_midnight() as u64) * 1000
-        + (datetime.nanosecond() / 1_000_000) as u64;
+    let ms_since_midnight =
+        (datetime.hour() as u64 * 3600 + datetime.minute() as u64 * 60 + datetime.second() as u64)
+            * 1000
+            + datetime.millisecond() as u64;
 
     let neralie = (ms_since_midnight * 1_000_000) / 86_400_000;
 
@@ -76,7 +78,7 @@ pub fn datetime_to_arvelie_neralie<T: TimeZone>(datetime: &DateTime<T>) -> Strin
 }
 
 pub fn arvelie_neralie() -> String {
-    datetime_to_arvelie_neralie(&Local::now())
+    datetime_to_arvelie_neralie(&ZonedDateTime::now())
 }
 
 pub fn handle_mouse(app: &mut EditorState, mouse_event: MouseEvent) {

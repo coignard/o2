@@ -22,7 +22,7 @@ crossterm = "0.29.0"
 midir = "0.11.0"
 arboard = "3.6.1"
 anyhow = "1.0.102"
-chrono = "0.4.45"
+jiff = "1.1.1"
 rosc = "0.11.4"
 
 [target.'cfg(target_os = "macos")'.dependencies]
